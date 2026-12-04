@@ -1,0 +1,16 @@
+# Copy to .dev.vars for `npm run dev`. In production set each with
+# `npx wrangler secret put NAME` (Secrets, never vars or build variables).
+
+# Claude API key (console.anthropic.com). Without it, everything except AI runs.
+ANTHROPIC_API_KEY=
+
+# Web login for the owner, and the key that signs the session cookie.
+# SESSION_SECRET: any long random string, e.g. `openssl rand -hex 32`.
+OWNER_PASSWORD=
+SESSION_SECRET=
+
+# WhatsApp Cloud API (Meta for Developers -> your app -> WhatsApp).
+WHATSAPP_TOKEN=
+WHATSAPP_APP_SECRET=
+WHATSAPP_VERIFY_TOKEN=
+

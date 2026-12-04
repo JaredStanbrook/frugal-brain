@@ -1,0 +1,30 @@
+{
+  "name": "frugal-brain",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run assets && wrangler dev",
+    "assets": "node -e \"require('fs').copyFileSync('node_modules/htmx.org/dist/htmx.min.js','public/htmx.min.js')\"",
+    "build": "wrangler types && npm run assets && npm run typecheck",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run assets && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "test": "vitest run",
+    "format": "prettier --check .",
+    "format:write": "prettier --write ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "hono": "^4.13.23",
+    "htmx.org": "^2.0.11",
+    "postal-mime": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.2",
+    "prettier": "^3.6.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frugal-brain",
+  "main": "worker/index.tsx",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // htmx and the stylesheet. Served before the Worker runs, at no CPU cost.
+  "assets": { "directory": "public" },
+
+  // `npx wrangler d1 create frugal-brain-db`, then paste its id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "frugal-brain-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+
+  // Outgoing email (replies, digests, approved drafts) through Cloudflare
+  // Email Service. EMAIL_FROM below must be on a domain onboarded there.
+  "send_email": [{ "name": "EMAIL" }],
+
+  // One run a day, in UTC: the morning digest, plus the weekly review on the
+  // owner's Sunday. 21:00 UTC is 7am in Brisbane, 5am in Perth, 9pm in London.
+  "triggers": { "crons": ["0 21 * * *"] },
+
+  "vars": {
+    "APP_NAME": "Frugal Brain",
+    // IANA zone used for "today", "tomorrow", due dates and spend days.
+    "TIMEZONE": "UTC",
+    // Only these senders are processed. Everyone else is ignored at no cost.
+    // Comma-separated. WhatsApp numbers in international form, digits only.
+    "OWNER_EMAILS": "",
+    "OWNER_WHATSAPP": "",
+    "EMAIL_FROM": "",
+    "WHATSAPP_PHONE_NUMBER_ID": "",
+    "WHATSAPP_API_VERSION": "v23.0",
+
+    // --- Model ladder: rules (free) -> cheap -> smart -> heavy ---
+    "MODEL_CHEAP": "claude-haiku-5-5",
+    "MODEL_SMART": "claude-sonnet-5-5",
+    "MODEL_HEAVY": "claude-opus-5-5",
+    // Heavy runs only when asked ("opus: ...") unless this is "true".
+    "ESCALATE_TO_HEAVY": "false",
+    // Optional: route Claude calls through Cloudflare AI Gateway for logs,
+    // caching and rate limits. https://gateway.ai.cloudflare.com/v1/<account>/<gateway>/anthropic
+    "AI_GATEWAY_URL": "",
+
+    // --- Guardrails (defaults; Settings can lower or raise the caps) ---
+    "DAILY_BUDGET_CENTS": "50",
+    "MONTHLY_BUDGET_CENTS": "500",
+    "MAX_RUNS_PER_HOUR": "20",
+    "MAX_INPUT_CHARS": "4000",
+    // "cheap", "smart" or "off".
+    "WEEKLY_REVIEW": "cheap",
+  },
+}
