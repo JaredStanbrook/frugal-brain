@@ -9,12 +9,12 @@
   // htmx and the stylesheet. Served before the Worker runs, at no CPU cost.
   "assets": { "directory": "public" },
 
-  // `npx wrangler d1 create frugal-brain-db`, then paste its id here.
+  // `npx wrangler d1 create frugal-brain-db --location apac`, then paste its id here.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "frugal-brain-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "2f79b74e-360b-4b4f-92f4-d20f3c4ebe43",
       "migrations_dir": "migrations",
     },
   ],
@@ -24,13 +24,13 @@
   "send_email": [{ "name": "EMAIL" }],
 
   // One run a day, in UTC: the morning digest, plus the weekly review on the
-  // owner's Sunday. 21:00 UTC is 7am in Brisbane, 5am in Perth, 9pm in London.
-  "triggers": { "crons": ["0 21 * * *"] },
+  // owner's Sunday. 23:00 UTC is 7am in Perth, 9am in Brisbane, 11pm in London.
+  "triggers": { "crons": ["0 23 * * *"] },
 
   "vars": {
     "APP_NAME": "Frugal Brain",
     // IANA zone used for "today", "tomorrow", due dates and spend days.
-    "TIMEZONE": "UTC",
+    "TIMEZONE": "Australia/Perth",
     // Only these senders are processed. Everyone else is ignored at no cost.
     // Comma-separated. WhatsApp numbers in international form, digits only.
     "OWNER_EMAILS": "",

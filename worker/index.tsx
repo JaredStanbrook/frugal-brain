@@ -26,6 +26,7 @@ import {
   deleteNote,
   KINDS,
   listNotes,
+  notesMarkdown,
   openTasks,
   searchNotes,
   type Kind,
@@ -243,17 +244,46 @@ app.post("/actions/:id/:decision{approve|cancel}", async (c) => {
   return c.redirect("/");
 });
 
-app.get("/notes", async (c) => {
+/** The Notes page filters (search, kind, tag), shared with the export. */
+async function filteredNotes(c: Context<App>, limit: number) {
   const q = c.req.query("q")?.trim() ?? "";
   const tag = c.req.query("tag")?.trim().toLowerCase() ?? "";
   const kind = KINDS.includes(c.req.query("kind") as Kind)
     ? (c.req.query("kind") as Kind)
     : undefined;
   let notes = q
-    ? await searchNotes(c.env.DB, q, 50)
-    : await listNotes(c.env.DB, { tag, kind, limit: 100 });
+    ? await searchNotes(c.env.DB, q, limit)
+    : await listNotes(c.env.DB, { tag, kind, limit });
   if (q && kind) notes = notes.filter((n) => n.kind === kind);
+  return { notes, q, tag, kind };
+}
+
+app.get("/notes", async (c) => {
+  const { notes, q, tag, kind } = await filteredNotes(c, 100);
   return page(c, "Notes", "/notes", <NotesPage notes={notes} q={q} tag={tag} kind={kind ?? ""} />);
+});
+
+// shortcut: one query, capped at EXPORT_LIMIT rows; page through by id if a brain outgrows it.
+const EXPORT_LIMIT = 5000;
+
+app.get("/export.md", async (c) => {
+  const { notes, q, tag, kind } = await filteredNotes(c, EXPORT_LIMIT);
+  const cfg = config(c.env);
+  const filter = [q && `search "${q}"`, kind && `kind ${kind}`, !q && tag && `tag #${tag}`]
+    .filter(Boolean)
+    .join(", ");
+  const md = notesMarkdown(notes, {
+    appName: cfg.appName,
+    timezone: cfg.timezone,
+    filter,
+    truncatedAt: notes.length === EXPORT_LIMIT ? EXPORT_LIMIT : undefined,
+  });
+  const file = `${cfg.appName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${localDate(cfg.timezone)}.md`;
+  return c.body(md, 200, {
+    "content-type": "text/markdown; charset=utf-8",
+    "content-disposition": `attachment; filename="${file}"`,
+    "cache-control": "no-store",
+  });
 });
 
 app.post("/notes/:id/delete", async (c) => {

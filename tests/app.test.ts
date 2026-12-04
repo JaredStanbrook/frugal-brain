@@ -122,4 +122,39 @@ describe("web app", () => {
     const rows = await env.DB.prepare("SELECT body, source FROM notes").all();
     expect(rows.results).toEqual([{ body: "from phone", source: "whatsapp" }]);
   });
+  it("exports notes as a Markdown download for the owner only", async () => {
+    const env = makeEnv({ ANTHROPIC_API_KEY: undefined, TIMEZONE: "Australia/Perth" });
+    expect((await app.request("/export.md", {}, env)).headers.get("location")).toBe("/login");
+    const cookie = `fb_session=${await issueSession(env)}`;
+    for (const text of ["todo: buy milk #shop", "note: oat milk is best", "idea: garden shed"]) {
+      await app.request(
+        "/inbox",
+        {
+          method: "POST",
+          headers: { cookie, origin: ORIGIN },
+          body: new URLSearchParams({ text }),
+        },
+        env,
+      );
+    }
+    const res = await app.request("/export.md", { headers: { cookie } }, env);
+    expect(res.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(res.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="frugal-brain-\d{4}-\d{2}-\d{2}\.md"$/,
+    );
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const all = await res.text();
+    expect(all).toContain("3 entries.");
+    expect(all).toContain("- [ ] buy milk #shop");
+    const milk = await (
+      await app.request("/export.md?q=milk&kind=note", { headers: { cookie } }, env)
+    ).text();
+    expect(milk).toContain('1 entry, filtered by search "milk", kind note.');
+    expect(milk).toContain("oat milk");
+    expect(milk).not.toContain("buy milk");
+    const notesPage = await (
+      await app.request("/notes?tag=shop", { headers: { cookie } }, env)
+    ).text();
+    expect(notesPage).toContain('href="/export.md?tag=shop"');
+  });
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Markdown export: Notes → Export as Markdown (`/export.md`) downloads the brain, or the current
+  search, kind or tag filter, as one file to use in any chat model.
+- Time zone set to Australia/Perth; the daily cron moved to 23:00 UTC (7am Perth).
+
 ## [0.1.0] - 2026-12-04
 
 First release.

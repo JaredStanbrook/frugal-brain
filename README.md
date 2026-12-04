@@ -102,7 +102,7 @@ tests/               Vitest on a real SQLite database built from the migrations
    caching and rate limits on Cloudflare's side.
 9. Open the Worker URL and log in with `OWNER_PASSWORD`.
 
-The cron runs at 21:00 UTC (`triggers` in `wrangler.jsonc`); change it to your morning.
+The cron runs at 23:00 UTC (7am Perth) (`triggers` in `wrangler.jsonc`); change it to your morning.
 
 ## Run it locally
 
@@ -137,6 +137,17 @@ that window is open, and always by email.
 Claude, using the prices in `worker/costs.ts`: 30 messages a day, 25 handled by rules and 5 cheap
 questions at about 3,000 tokens in and 300 out, comes to about $0.002 a day, under $0.10 a
 month. A weekly review on the cheap rung adds about $0.001. Each `think:` question is about $0.02.
+
+## Export to any chat model
+
+Notes → **Export as Markdown** downloads the brain as one `.md` file (`GET /export.md`, owner
+only). Upload or paste it into a free chat model (ChatGPT, Gemini, Claude, Le Chat…) and ask
+questions there at no cost to your budget. The file groups entries by kind with open tasks
+first, keeps ids, dates and tags, and tells the model to treat the notes as data.
+
+The export uses the Notes page filters: search, kind and tag (`/export.md?tag=work`,
+`/export.md?q=garden&kind=idea`). Export a slice when the whole brain is too big for a free
+model's context window. Up to 5,000 entries per file; the file says so when it hits the cap.
 
 ## Extending it
 

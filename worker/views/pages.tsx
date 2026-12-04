@@ -256,6 +256,16 @@ export const NotesPage: FC<{ notes: Note[]; q: string; tag: string; kind: string
         Tagged #{p.tag} · <a href="/notes">clear</a>
       </p>
     )}
+    <p class="small">
+      <a
+        href={`/export.md?${new URLSearchParams(
+          Object.entries({ q: p.q, kind: p.kind, tag: p.tag }).filter(([, v]) => v),
+        )}`}
+      >
+        Export {p.q || p.kind || p.tag ? "these" : "everything"} as Markdown
+      </a>{" "}
+      to paste or upload into any chat model.
+    </p>
     <NoteList notes={p.notes} deletable />
   </section>
 );
